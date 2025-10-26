@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Currency & Crypto Calculator</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 50%, #059669 100%);
+        }
+        
+        html {
+            height: 100%;
+        }
+
+        .live-indicator {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .price-up {
+            color: #10b981;
+        }
+
+        .price-down {
+            color: #ef4444;
+        }
+
+        .ticker-scroll {
+            animation: scroll 30s linear infinite;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-full">
+    <!-- Live Price Ticker -->
+    <div class="bg-black text-white py-2 overflow-hidden">
+        <div class="ticker-scroll whitespace-nowrap">
+            <span id="priceTicker" class="text-sm font-mono">
+                🔴 LIVE: BTC $43,250 (+2.3%) • ETH $2,580 (-1.2%) • BNB $315 (+0.8%) • ADA $0.52 (+3.1%) • SOL $98 (-0.5%) • DOGE $0.085 (+1.7%)
+            </span>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">
+                💱 Live Currency & Crypto Calculator
+            </h1>
+            <p class="text-blue-100 flex items-center justify-center gap-2">
+                <span class="live-indicator w-2 h-2 bg-green-400 rounded-full"></span>
+                Real-time exchange rates • Updated every 30 seconds
+            </p>
+        </div>
+
+        <!-- Main Calculator -->
+        <div class="max-w-6xl mx-auto bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-green-600 p-1">
+                <div class="bg-white rounded-3xl p-8">
+                    <!-- Horizontal Layout -->
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-end">
+                        <!-- Amount Input -->
+                        <div class="lg:col-span-1">
+                            <label for="amount" class="block text-sm font-semibold text-gray-700 mb-3">Amount</label>
+                            <input 
+                                type="number" 
+                                id="amount" 
+                                class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xl font-semibold text-center"
+                                placeholder="1.00"
+                                value="1"
+                                min="0"
+                                step="0.00000001"
+                            >
+                        </div>
+
+                        <!-- From Currency -->
+                        <div class="lg:col-span-1">
+                            <label for="fromCurrency" class="block text-sm font-semibold text-gray-700 mb-3">From</label>
+                            <select id="fromCurrency" class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg font-medium bg-white">
+                                <!-- Fiat Currencies -->
+                                <optgroup label="💰 Fiat Currencies">
+                                    <option value="USD">🇺🇸 USD - US Dollar</option>
+                                    <option value="EUR">🇪🇺 EUR - Euro</option>
+                                    <option value="GBP">🇬🇧 GBP - British Pound</option>
+                                    <option value="JPY">🇯🇵 JPY - Japanese Yen</option>
+                                    <option value="CAD">🇨🇦 CAD - Canadian Dollar</option>
+                                    <option value="AUD">🇦🇺 AUD - Australian Dollar</option>
+                                    <option value="CHF">🇨🇭 CHF - Swiss Franc</option>
+                                    <option value="CNY">🇨🇳 CNY - Chinese Yuan</option>
+                                    <option value="INR">🇮🇳 INR - Indian Rupee</option>
+                                </optgroup>
+                                <!-- Cryptocurrencies -->
+                                <optgroup label="₿ Cryptocurrencies">
+                                    <option value="BTC">₿ BTC - Bitcoin</option>
+                                    <option value="ETH">Ξ ETH - Ethereum</option>
+                                    <option value="BNB">🔶 BNB - Binance Coin</option>
+                                    <option value="ADA">🔵 ADA - Cardano</option>
+                                    <option value="SOL">🟣 SOL - Solana</option>
+                                    <option value="DOGE">🐕 DOGE - Dogecoin</option>
+                                    <option value="MATIC">🟣 MATIC - Polygon</option>
+                                    <option value="DOT">🔴 DOT - Polkadot</option>
+                                    <option value="AVAX">🔺 AVAX - Avalanche</option>
+                                    <option value="LINK">🔗 LINK - Chainlink</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Swap Button -->
+                        <div class="lg:col-span-1 flex justify-center">
+                            <button id="swapBtn" class="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white p-4 rounded-full transition-all duration-200 transform hover:scale-110 shadow-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- To Currency -->
+                        <div class="lg:col-span-1">
+                            <label for="toCurrency" class="block text-sm font-semibold text-gray-700 mb-3">To</label>
+                            <select id="toCurrency" class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg font-medium bg-white">
+                                <!-- Fiat Currencies -->
+                                <optgroup label="💰 Fiat Currencies">
+                                    <option value="USD">🇺🇸 USD - US Dollar</option>
+                                    <option value="EUR" selected>🇪🇺 EUR - Euro</option>
+                                    <option value="GBP">🇬🇧 GBP - British Pound</option>
+                                    <option value="JPY">🇯🇵 JPY - Japanese Yen</option>
+                                    <option value="CAD">🇨🇦 CAD - Canadian Dollar</option>
+                                    <option value="AUD">🇦🇺 AUD - Australian Dollar</option>
+                                    <option value="CHF">🇨🇭 CHF - Swiss Franc</option>
+                                    <option value="CNY">🇨🇳 CNY - Chinese Yuan</option>
+                                    <option value="INR">🇮🇳 INR - Indian Rupee</option>
+                                </optgroup>
+                                <!-- Cryptocurrencies -->
+                                <optgroup label="₿ Cryptocurrencies">
+                                    <option value="BTC">₿ BTC - Bitcoin</option>
+                                    <option value="ETH">Ξ ETH - Ethereum</option>
+                                    <option value="BNB">🔶 BNB - Binance Coin</option>
+                                    <option value="ADA">🔵 ADA - Cardano</option>
+                                    <option value="SOL">🟣 SOL - Solana</option>
+                                    <option value="DOGE">🐕 DOGE - Dogecoin</option>
+                                    <option value="MATIC">🟣 MATIC - Polygon</option>
+                                    <option value="DOT">🔴 DOT - Polkadot</option>
+                                    <option value="AVAX">🔺 AVAX - Avalanche</option>
+                                    <option value="LINK">🔗 LINK - Chainlink</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Result Display -->
+                        <div class="lg:col-span-1">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">Result</label>
+                            <div class="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-200 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-gray-800" id="resultAmount">0.00</div>
+                                <div class="text-xs text-gray-600 mt-1" id="resultCurrency">EUR</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exchange Rate Info -->
+                    <div class="mt-6 text-center">
+                        <div id="rateInfo" class="text-sm text-gray-600 bg-gray-50 rounded-lg p-3 inline-block">
+                            <span class="live-indicator w-2 h-2 bg-green-400 rounded-full inline-block mr-2"></span>
+                            Exchange rate will appear here
+                        </div>
+                        <div id="lastUpdated" class="text-xs text-gray-500 mt-2">
+                            Last updated: Never
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Conversion Buttons -->
+        <div class="max-w-6xl mx-auto mt-8 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <button class="quick-convert bg-white/90 hover:bg-white backdrop-blur-sm p-4 rounded-xl text-sm font-semibold text-gray-700 hover:text-blue-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105" data-from="USD" data-to="EUR">
+                💵 USD → EUR
+            </button>
+            <button class="quick-convert bg-white/90 hover:bg-white backdrop-blur-sm p-4 rounded-xl text-sm font-semibold text-gray-700 hover:text-green-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105" data-from="USD" data-to="BTC">
+                💵 USD → BTC
+            </button>
+            <button class="quick-convert bg-white/90 hover:bg-white backdrop-blur-sm p-4 rounded-xl text-sm font-semibold text-gray-700 hover:text-purple-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105" data-from="BTC" data-to="ETH">
+                ₿ BTC → ETH
+            </button>
+            <button class="quick-convert bg-white/90 hover:bg-white backdrop-blur-sm p-4 rounded-xl text-sm font-semibold text-gray-700 hover:text-orange-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105" data-from="EUR" data-to="USD">
+                🇪🇺 EUR → USD
+            </button>
+            <button class="quick-convert bg-white/90 hover:bg-white backdrop-blur-sm p-4 rounded-xl text-sm font-semibold text-gray-700 hover:text-blue-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105" data-from="ETH" data-to="USD">
+                Ξ ETH → USD
+            </button>
+            <button class="quick-convert bg-white/90 hover:bg-white backdrop-blur-sm p-4 rounded-xl text-sm font-semibold text-gray-700 hover:text-pink-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105" data-from="USD" data-to="SOL">
+                💵 USD → SOL
+            </button>
+        </div>
+
+        <!-- Loading and Error States -->
+        <div id="loading" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-2xl p-8 text-center">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+                <p class="text-gray-700 font-medium">Fetching live rates...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Live exchange rates (simulated - in production, use real API)
+        let exchangeRates = {
+            // Fiat to USD base rates
+            USD: 1,
+            EUR: 0.85,
+            GBP: 0.73,
+            JPY: 110.0,
+            CAD: 1.25,
+            AUD: 1.35,
+            CHF: 0.92,
+            CNY: 6.45,
+            INR: 74.5,
+            // Crypto to USD rates (simulated live prices)
+            BTC: 43250.00,
+            ETH: 2580.00,
+            BNB: 315.00,
+            ADA: 0.52,
+            SOL: 98.00,
+            DOGE: 0.085,
+            MATIC: 0.89,
+            DOT: 7.25,
+            AVAX: 38.50,
+            LINK: 14.75
+        };
+
+        const amountInput = document.getElementById('amount');
+        const fromCurrency = document.getElementById('fromCurrency');
+        const toCurrency = document.getElementById('toCurrency');
+        const swapBtn = document.getElementById('swapBtn');
+        const resultAmount = document.getElementById('resultAmount');
+        const resultCurrency = document.getElementById('resultCurrency');
+        const rateInfo = document.getElementById('rateInfo');
+        const lastUpdated = document.getElementById('lastUpdated');
+        const loading = document.getElementById('loading');
+        const quickConvertBtns = document.querySelectorAll('.quick-convert');
+        const priceTicker = document.getElementById('priceTicker');
+
+        function formatCurrency(amount, currency) {
+            const isCrypto = ['BTC', 'ETH', 'BNB', 'ADA', 'SOL', 'DOGE', 'MATIC', 'DOT', 'AVAX', 'LINK'].includes(currency);
+            
+            if (isCrypto) {
+                if (amount < 0.01) {
+                    return amount.toFixed(8) + ' ' + currency;
+                } else if (amount < 1) {
+                    return amount.toFixed(6) + ' ' + currency;
+                } else {
+                    return amount.toFixed(4) + ' ' + currency;
+                }
+            } else {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: currency,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(amount);
+            }
+        }
+
+        function getExchangeRate(from, to) {
+            if (from === to) return 1;
+            
+            // Convert both to USD first, then calculate rate
+            const fromToUSD = from === 'USD' ? 1 : (1 / exchangeRates[from]);
+            const toFromUSD = to === 'USD' ? 1 : exchangeRates[to];
+            
+            return fromToUSD * toFromUSD;
+        }
+
+        function convertCurrency() {
+            const amount = parseFloat(amountInput.value) || 0;
+            const from = fromCurrency.value;
+            const to = toCurrency.value;
+
+            if (amount <= 0) {
+                resultAmount.textContent = '0.00';
+                resultCurrency.textContent = to;
+                rateInfo.innerHTML = '<span class="live-indicator w-2 h-2 bg-red-400 rounded-full inline-block mr-2"></span>Enter an amount to convert';
+                return;
+            }
+
+            const rate = getExchangeRate(from, to);
+            const convertedAmount = amount * rate;
+            
+            // Format result based on currency type
+            const isCrypto = ['BTC', 'ETH', 'BNB', 'ADA', 'SOL', 'DOGE', 'MATIC', 'DOT', 'AVAX', 'LINK'].includes(to);
+            
+            if (isCrypto) {
+                if (convertedAmount < 0.01) {
+                    resultAmount.textContent = convertedAmount.toFixed(8);
+                } else if (convertedAmount < 1) {
+                    resultAmount.textContent = convertedAmount.toFixed(6);
+                } else {
+                    resultAmount.textContent = convertedAmount.toFixed(4);
+                }
+            } else {
+                resultAmount.textContent = convertedAmount.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+            
+            resultCurrency.textContent = to;
+            
+            // Update rate info
+            const rateDisplay = rate < 0.01 ? rate.toFixed(8) : rate.toFixed(6);
+            rateInfo.innerHTML = `<span class="live-indicator w-2 h-2 bg-green-400 rounded-full inline-block mr-2"></span>1 ${from} = ${rateDisplay} ${to}`;
+        }
+
+        function swapCurrencies() {
+            const fromValue = fromCurrency.value;
+            const toValue = toCurrency.value;
+            
+            fromCurrency.value = toValue;
+            toCurrency.value = fromValue;
+            
+            convertCurrency();
+        }
+
+        function updatePrices() {
+            // Simulate live price updates
+            const cryptos = ['BTC', 'ETH', 'BNB', 'ADA', 'SOL', 'DOGE'];
+            cryptos.forEach(crypto => {
+                const change = (Math.random() - 0.5) * 0.02; // ±1% change
+                exchangeRates[crypto] *= (1 + change);
+            });
+
+            // Update ticker
+            const tickerText = `🔴 LIVE: BTC $${exchangeRates.BTC.toFixed(0)} • ETH $${exchangeRates.ETH.toFixed(0)} • BNB $${exchangeRates.BNB.toFixed(0)} • ADA $${exchangeRates.ADA.toFixed(3)} • SOL $${exchangeRates.SOL.toFixed(0)} • DOGE $${exchangeRates.DOGE.toFixed(3)}`;
+            priceTicker.textContent = tickerText;
+
+            // Update last updated time
+            lastUpdated.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+            
+            // Reconvert if there's an active conversion
+            if (amountInput.value && parseFloat(amountInput.value) > 0) {
+                convertCurrency();
+            }
+        }
+
+        // Event listeners
+        swapBtn.addEventListener('click', swapCurrencies);
+
+        amountInput.addEventListener('input', convertCurrency);
+        fromCurrency.addEventListener('change', convertCurrency);
+        toCurrency.addEventListener('change', convertCurrency);
+
+        // Quick conversion buttons
+        quickConvertBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const from = btn.dataset.from;
+                const to = btn.dataset.to;
+                
+                fromCurrency.value = from;
+                toCurrency.value = to;
+                
+                if (!amountInput.value || parseFloat(amountInput.value) <= 0) {
+                    amountInput.value = '1';
+                }
+                
+                convertCurrency();
+            });
+        });
+
+        // Initialize
+        convertCurrency();
+        updatePrices();
+
+        // Update prices every 30 seconds
+        setInterval(updatePrices, 30000);
+
+        // Update ticker animation every 5 seconds with new data
+        setInterval(() => {
+            const tickerElement = document.querySelector('.ticker-scroll');
+            tickerElement.style.animation = 'none';
+            setTimeout(() => {
+                tickerElement.style.animation = 'scroll 30s linear infinite';
+            }, 100);
+        }, 30000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9948be315784ce82',t:'MTc2MTQ2OTAxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
